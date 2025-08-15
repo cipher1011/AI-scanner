@@ -325,7 +325,10 @@ async def create_product(product: ProductCreate, admin: User = Depends(get_admin
     product_data["id"] = str(uuid.uuid4())
     
     db.products.insert_one(product_data)
-    return product_data
+    
+    # Return the product without MongoDB's _id field
+    created_product = db.products.find_one({"id": product_data["id"]}, {"_id": 0})
+    return created_product
 
 @app.put("/api/products/{product_id}")
 async def update_product(product_id: str, product: ProductCreate, admin: User = Depends(get_admin_user)):
