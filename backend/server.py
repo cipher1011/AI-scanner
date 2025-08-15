@@ -413,18 +413,22 @@ async def update_cart_item(item_id: str, quantity: int, current_user: User = Dep
     if quantity <= 0:
         # Remove item if quantity is 0 or negative
         result = db.cart.delete_one({"id": item_id, "user_id": current_user.id})
+        if result.deleted_count == 0:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Cart item not found"
+            )
     else:
         # Update quantity
         result = db.cart.update_one(
             {"id": item_id, "user_id": current_user.id},
             {"$set": {"quantity": quantity}}
         )
-    
-    if result.deleted_count == 0 and result.matched_count == 0:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Cart item not found"
-        )
+        if result.matched_count == 0:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Cart item not found"
+            )
     
     return {"message": "Cart updated successfully"}
 
